@@ -16,6 +16,7 @@ import { healthHandler } from "./health.js";
 import { startScheduler } from "./scheduler.js";
 import { xrayMiddleware } from "./tracing.js";
 import { metricsAuthMiddleware, metricsHandler } from "./metrics.js";
+import { requestIdMiddleware } from "./middleware.js";
 import logger from "./logger.js";
 
 // ─── Express app ─────────────────────────────────────────────────────────────
@@ -25,6 +26,9 @@ const app = express();
 // X-Ray segment middleware — must be first so all downstream handlers inherit
 // the active segment context. No-op when XRAY_ENABLED=false.
 app.use(xrayMiddleware());
+
+// Request ID middleware — attach unique ID to each request for tracing
+app.use(requestIdMiddleware());
 
 app.use(express.json());
 
