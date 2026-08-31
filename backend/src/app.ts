@@ -15,6 +15,7 @@ import express from "express";
 import { healthHandler } from "./health.js";
 import { startScheduler } from "./scheduler.js";
 import { xrayMiddleware } from "./tracing.js";
+import { metricsAuthMiddleware, metricsHandler } from "./metrics.js";
 import logger from "./logger.js";
 
 // ─── Express app ─────────────────────────────────────────────────────────────
@@ -35,6 +36,9 @@ app.use((req, _res, next) => {
 
 // Health check
 app.get("/api/health", healthHandler);
+
+// Metrics endpoint (secured with METRICS_TOKEN if set)
+app.get("/metrics", metricsAuthMiddleware, metricsHandler);
 
 // 404 fallback
 app.use((_req, res) => {
